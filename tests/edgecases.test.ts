@@ -97,7 +97,7 @@ describe('Jump-in edge cases', () => {
     expect(given.face_up).toBe(false);
     expect(given.known_by).toEqual(['P1']);
     expect(res.state.players['P1'].cards.some(c => c.position === 'top-right')).toBe(false);
-    expect(res.state.players['P2'].score).toBeGreaterThan(state.players['P2'].score);
+    expect(res.state.players['P2'].score).toBe(calculatePlayerScore(state.players['P2']) + 2); // 8 replaced by J
   });
 
   it('Type 2 against yourself is rejected without a penalty', () => {
