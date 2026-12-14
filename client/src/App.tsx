@@ -630,7 +630,7 @@ export default function App() {
         return;
       }
     }
-  }, [gs, isSpectator, myId, isMyTurn, discardClickMode, jumpMode, selectedOwn, selectedOpp, sendAction, showToast, triggerPeek]);
+  }, [gs, isSpectator, myId, isMyTurn, discardClickMode, jumpMode, selectedOpp, sendAction, showToast, triggerPeek]);
 
   const armJump = (mode: 'own'|'opp'|null) => {
     setJumpMode(mode);
