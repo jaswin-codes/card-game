@@ -2,7 +2,7 @@
 
 An online multiplayer version of a memory card game for 2–4 players. Everyone has four face-down cards, and the goal is to finish with the **lowest total points**. You use card powers to peek and swap, jump in out of turn to get rid of matching cards, and call the round when you think you're lowest.
 
-The full rules are in [card_game_rules (1).md](<card_game_rules (1).md>).
+The full rules are in [RULES.md](RULES.md).
 
 ## How to play
 
