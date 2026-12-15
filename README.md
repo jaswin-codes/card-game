@@ -1,13 +1,31 @@
 # Antigravity Card Game
 
-An online multiplayer version of a memory card game for 2–4 players. Everyone has four face-down cards, and the goal is to finish with the **lowest total points**. You use card powers to peek and swap, jump in out of turn to get rid of matching cards, and call the round when you think you're lowest.
+An online memory card game for 2–4 players. Everyone has four face-down cards, and the goal is to finish with the **lowest total points**. You use card powers to peek and swap, jump in out of turn to get rid of matching cards, and call the round when you think you're lowest.
+
+[![ci](https://github.com/jaswin-codes/card-game/actions/workflows/ci.yml/badge.svg)](https://github.com/jaswin-codes/card-game/actions/workflows/ci.yml)
+
+TypeScript all the way: a pure rules engine, a Node WebSocket server, and a React client. No accounts, no database.
+
+## Try it
+
+**Demo video (1 min): [youtu.be/a09wJd3bQJE](https://youtu.be/a09wJd3bQJE).** There is no hosted copy; to play, follow [Run it locally](#run-it-locally) (four commands) and open http://localhost:8080.
+
+Playing alone? Create a lobby, then use **Open a second player in a new tab** to take the other seat yourself.
+
+| Lobby | A turn | Match over |
+|---|---|---|
+| ![Lobby](docs/showcase/1-lobby.png) | ![Board](docs/showcase/2-board.png) | ![Match over](docs/showcase/3-match-over.png) |
 
 The full rules are in [RULES.md](RULES.md).
+
+## How it was built
+
+Jaswin Chinthala built it. The first prototype (7 October 2026) came from Google's Antigravity editor, which is where the name comes from; it ran but was buggy. From 24 October the game was rebuilt and finished with **Claude Code**: fixing the engine, server and client, deploying it, and an overnight run that worked through 16 planned tasks on a branch (powers, jump-in races, calling, penalties, Call Mistake, chat, themes, stats) while the tests went from 31 to 91, logged in [docs/dev-notes/OVERNIGHT_LOG.md](docs/dev-notes/OVERNIGHT_LOG.md) and reviewed in the morning. 46 of the 53 commits come from that period. Today 118 tests run on every push, including a 1,500-game random-play simulation that checks no card is ever lost, duplicated or shown to the wrong player.
 
 ## How to play
 
 1. One player clicks **Create Lobby** and shares the 6-character room code.
-2. Everyone else enters the code and clicks **Join** (2–4 players). Anyone else can **Spectate**.
+2. Everyone else enters the code and clicks **Join** (2–4 players). Anyone else can **Spectate**. On your own, use **Open a second player in a new tab**.
 3. The host clicks **Start Match**. You can see your own two bottom cards; the other two stay hidden.
 4. On your turn (30 seconds) do one of:
    - **Draw** from the pile, then click one of your cards to swap it in, or **Discard** it. Discarding a 7–K activates its power:
