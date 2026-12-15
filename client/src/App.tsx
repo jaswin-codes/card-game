@@ -213,15 +213,22 @@ const THEMES = [
   { id: 'ocean',    label: 'Ocean',    swatch: '#0ea5e9' },
 ];
 
+// ?seat=… opens an extra player in this browser: its seat (cg_token/room/player) lives in this tab only,
+// so one person can play two seats in two tabs. Stats and theme stay shared.
+const PARAMS = new URLSearchParams(window.location.search);
+const EXTRA_SEAT = PARAMS.has('seat');
 // localStorage can throw (private mode, blocked storage); the game works without it
+function store(key: string): Storage {
+  return EXTRA_SEAT && /^cg_(token|room|player)$/.test(key) ? sessionStorage : localStorage;
+}
 function readStored(key: string): string | null {
-  try { return localStorage.getItem(key); } catch { return null; }
+  try { return store(key).getItem(key); } catch { return null; }
 }
 function writeStored(key: string, value: string) {
-  try { localStorage.setItem(key, value); } catch { /* not saved */ }
+  try { store(key).setItem(key, value); } catch { /* not saved */ }
 }
 function removeStored(key: string) {
-  try { localStorage.removeItem(key); } catch { /* nothing stored */ }
+  try { store(key).removeItem(key); } catch { /* nothing stored */ }
 }
 
 // Stats live in this browser only: the server keeps no database
@@ -295,7 +302,7 @@ function Toast({ msg, kind }: { msg: string; kind: 'error'|'info'|'success' }) {
 export default function App() {
   // ── session / connection state
   const [playerName,   setPlayerName]   = useState('');
-  const [roomCode,     setRoomCode]     = useState('');
+  const [roomCode,     setRoomCode]     = useState(() => (PARAMS.get('room') ?? '').toUpperCase());
   const [joinedRoom,   setJoinedRoom]   = useState<string|null>(null);
   const [myId,         setMyId]         = useState<string|null>(null);
   const [token,        setToken]        = useState<string|null>(null);
@@ -738,6 +745,11 @@ export default function App() {
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', letterSpacing: '.2em', textTransform: 'uppercase' }}>
               Card Game
             </div>
+            {!joinedRoom && (
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '12px 0 0', lineHeight: 1.45 }}>
+                A memory card game for 2–4 players online. Remember your face-down cards, use powers to peek and swap, and finish with the lowest total.
+              </p>
+            )}
             <div style={{ marginTop: 10 }}><ThemePicker theme={theme} onChange={setTheme} /></div>
           </div>
 
@@ -805,6 +817,11 @@ export default function App() {
                 </button>
               ) : !isSpectator && (
                 <div className="action-hint" style={{ marginTop: 12 }}>Waiting for the host to start the match…</div>
+              )}
+              {isHost && lobbyPlayers.length < 2 && (
+                <a className="btn btn-ghost w-full" style={{ marginTop: 8 }} href={`/?seat=2&room=${joinedRoom}`} target="_blank" rel="noopener">
+                  Playing alone? Open a second player in a new tab
+                </a>
               )}
               <button className="btn btn-ghost w-full" style={{ marginTop: 8 }} onClick={handleLeave}>Leave Lobby</button>
               <div style={{ marginTop: 16 }}>{chatPanel}</div>
