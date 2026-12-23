@@ -315,6 +315,11 @@ describe('Socket server', () => {
     [host, guest, back].forEach(c => c.close());
   });
 
+  it('a malformed URL gets a 400, not a server error', async () => {
+    const res = await fetch(`http://127.0.0.1:${PORT}/%`);
+    expect(res.status).toBe(400);
+  });
+
   it('a host refreshing an empty lobby keeps the room', async () => {
     const host = await Client.connect();
     host.send({ type: 'CREATE_ROOM', playerName: 'Refresher' });

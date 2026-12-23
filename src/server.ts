@@ -122,7 +122,13 @@ const MIME_TYPES: Record<string, string> = {
 // Serve the built client (client/dist) so `npm start` gives a playable game.
 const server = createServer((req, res) => {
   try {
-    const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    let urlPath: string;
+    try {
+      urlPath = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    } catch {
+      res.writeHead(400).end('Bad request');
+      return;
+    }
     let filePath = path.normalize(path.join(CLIENT_DIST, urlPath));
 
     // Path traversal guard
