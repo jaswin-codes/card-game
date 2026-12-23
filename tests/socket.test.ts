@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { spawn, ChildProcess } from 'child_process';
 import { WebSocket } from 'ws';
 
@@ -287,6 +287,32 @@ describe('Socket server', () => {
     const msg = await mover.next('CHAT', m => m.kind === 'system');
     expect(msg.text).toMatch(/was legal/);
     clients.forEach(c => c.close());
+  });
+
+  it('a lobby player who drops before the start comes back as a spectator', async () => {
+    const host = await Client.connect();
+    host.send({ type: 'CREATE_ROOM', playerName: 'Host' });
+    const { roomId } = await host.next('ROOM_CREATED');
+    const guest = await Client.connect();
+    guest.send({ type: 'JOIN_ROOM', roomId, playerName: 'Guest' });
+    await guest.next('ROOM_JOINED');
+    const dropper = await Client.connect();
+    dropper.send({ type: 'JOIN_ROOM', roomId, playerName: 'Dropper' });
+    const seat = await dropper.next('ROOM_JOINED');
+
+    // next() skips lobby updates (null gameState), so watch the raw messages
+    await vi.waitFor(() => expect(host.messages.at(-1)?.players).toHaveLength(3));
+    dropper.close();
+    await vi.waitFor(() => expect(host.messages.at(-1)?.players).toHaveLength(2));
+    host.send({ type: 'START_GAME' });
+    await host.next('GAME_STARTED');
+
+    const back = await Client.connect();
+    back.send({ type: 'RECONNECT', roomId, playerId: seat.playerId, token: seat.token });
+    expect((await back.next('RECONNECTED')).isSpectator).toBe(true);
+    const { gameState } = await back.next('GAME_STATE_UPDATE');
+    expect(Object.keys(gameState.players)).not.toContain(seat.playerId);
+    [host, guest, back].forEach(c => c.close());
   });
 
   it('a host refreshing an empty lobby keeps the room', async () => {

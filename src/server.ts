@@ -530,6 +530,8 @@ function _handleMessage(ws: WebSocket, data: string, clientSession: { session: S
         clearTimeout(room.cleanupTimer);
         room.cleanupTimer = null;
       }
+      // The game started while this lobby player was away: they have no hand, so they watch
+      if (room.gameState && !room.players.includes(session)) session.isSpectator = true;
       if (session.isSpectator && !room.spectators.includes(session)) {
         room.spectators.push(session);
       }
