@@ -387,11 +387,14 @@ function _handleMessage(ws: WebSocket, data: string, clientSession: { session: S
         return;
       }
 
-      if (room.players.length < 2) {
+      // Players who left after the last game would only stall the rematch
+      const present = room.players.filter(p => p.ws);
+      if (present.length < 2) {
         ws.send(JSON.stringify({ type: 'ERROR', error: 'Need at least 2 players to start' }));
         return;
       }
 
+      room.players = present;
       const playerIds = room.players.map(p => p.playerId);
       // Winner of the previous game goes first
       const previousWinner = room.gameState?.winner_ids[0];

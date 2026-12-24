@@ -315,6 +315,24 @@ describe('Socket server', () => {
     [host, guest, back].forEach(c => c.close());
   });
 
+  it('a rematch leaves out players who have gone', async () => {
+    const clients = await makeGame(3);
+    const [host, guest, gone] = clients;
+    for (let i = 0; i < 6; i++) await playTurn(clients);
+    activeOf(clients).action({ type: 'CALL' });
+    await host.until(gs => gs.status === 'final_round');
+    while (host.state.status !== 'ended') await playTurn(clients);
+
+    const seen = host.states.length;
+    gone.close();
+    await host.until(() => host.states.length > seen); // the server noticed
+    host.send({ type: 'START_GAME' });
+    await host.until(gs => gs.status === 'playing');
+    expect([...host.state.player_order].sort()).toEqual([host.playerId, guest.playerId].sort());
+    host.close();
+    guest.close();
+  });
+
   it('a malformed URL gets a 400, not a server error', async () => {
     const res = await fetch(`http://127.0.0.1:${PORT}/%`);
     expect(res.status).toBe(400);
