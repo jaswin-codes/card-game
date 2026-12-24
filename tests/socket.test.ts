@@ -333,6 +333,16 @@ describe('Socket server', () => {
     guest.close();
   });
 
+  it('a seated socket cannot reconnect into another seat', async () => {
+    const [a, b] = await makeGame(2);
+    const other = await Client.connect();
+    other.send({ type: 'CREATE_ROOM', playerName: 'Other' });
+    await other.next('ROOM_CREATED');
+    other.send({ type: 'RECONNECT', roomId: b.roomId, playerId: b.playerId, token: b.token });
+    expect((await other.next('ERROR')).error).toBe('Already in a room');
+    [a, b, other].forEach(c => c.close());
+  });
+
   it('a malformed URL gets a 400, not a server error', async () => {
     const res = await fetch(`http://127.0.0.1:${PORT}/%`);
     expect(res.status).toBe(400);

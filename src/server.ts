@@ -535,6 +535,12 @@ function _handleMessage(ws: WebSocket, data: string, clientSession: { session: S
         return;
       }
 
+      // One socket holds one seat; switching would leave the old seat looking connected forever
+      if (clientSession.session && clientSession.session !== session) {
+        ws.send(JSON.stringify({ type: 'ERROR', error: 'Already in a room' }));
+        return;
+      }
+
       if (room.cleanupTimer) {
         clearTimeout(room.cleanupTimer);
         room.cleanupTimer = null;
