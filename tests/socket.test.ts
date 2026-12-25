@@ -158,6 +158,14 @@ async function playTurn(clients: Client[]) {
   for (const c of clients) await c.until(gs => gs.current_player_index !== turn || gs.status === 'ended');
 }
 
+async function finishGame(clients: Client[]) {
+  for (let i = 0; i < 6; i++) await playTurn(clients);
+  activeOf(clients).action({ type: 'CALL' });
+  await clients[0].until(gs => gs.status === 'final_round');
+  while (clients[0].state.status !== 'ended') await playTurn(clients);
+  for (const c of clients) await c.until(gs => gs.status === 'ended');
+}
+
 describe('Socket server', () => {
   it('plays a full 3-player game to the end without leaking hidden cards', async () => {
     const clients = await makeGame(3);
@@ -318,10 +326,7 @@ describe('Socket server', () => {
   it('a rematch leaves out players who have gone', async () => {
     const clients = await makeGame(3);
     const [host, guest, gone] = clients;
-    for (let i = 0; i < 6; i++) await playTurn(clients);
-    activeOf(clients).action({ type: 'CALL' });
-    await host.until(gs => gs.status === 'final_round');
-    while (host.state.status !== 'ended') await playTurn(clients);
+    await finishGame(clients);
 
     const seen = host.states.length;
     gone.close();
@@ -331,6 +336,18 @@ describe('Socket server', () => {
     expect([...host.state.player_order].sort()).toEqual([host.playerId, guest.playerId].sort());
     host.close();
     guest.close();
+  });
+
+  it('the next player becomes host when the host leaves after a game', async () => {
+    const clients = await makeGame(3);
+    const [host, next, third] = clients;
+    await finishGame(clients);
+    host.close();
+    await next.next('GAME_STATE_UPDATE', m => m.hostId === next.playerId);
+    next.send({ type: 'START_GAME' });
+    await third.until(gs => gs.status === 'playing');
+    next.close();
+    third.close();
   });
 
   it('a seated socket cannot reconnect into another seat', async () => {

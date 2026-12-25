@@ -158,6 +158,11 @@ const server = createServer((req, res) => {
 });
 const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
 
+// The longest-seated player still connected, so a rematch never waits on a host who left
+function currentHostId(room: Room): string | null {
+  return room.players.find(p => p.ws)?.playerId ?? null;
+}
+
 // Broadcast game state to all clients in a room
 function broadcastRoomState(room: Room) {
   const allClients = [...room.players, ...room.spectators];
@@ -172,7 +177,7 @@ function broadcastRoomState(room: Room) {
           status: room.gameState?.status || 'setup',
           // Lobby info so everyone sees joins/leaves before the game starts
           players: room.players.map(p => ({ id: p.playerId, name: p.name })),
-          hostId: room.players[0]?.playerId ?? null
+          hostId: currentHostId(room)
         })
       );
     }
@@ -377,8 +382,8 @@ function _handleMessage(ws: WebSocket, data: string, clientSession: { session: S
       const session = clientSession.session;
       if (!session) return;
       const room = rooms[session.roomId];
-      if (!room || room.players[0].playerId !== session.playerId) {
-        ws.send(JSON.stringify({ type: 'ERROR', error: 'Only room creator can start the game' }));
+      if (!room || currentHostId(room) !== session.playerId) {
+        ws.send(JSON.stringify({ type: 'ERROR', error: 'Only the host can start the game' }));
         return;
       }
 
