@@ -350,6 +350,17 @@ describe('Socket server', () => {
     third.close();
   });
 
+  it('call mistake ignores moves from the previous game', async () => {
+    const clients = await makeGame(2);
+    const [host, guest] = clients;
+    await finishGame(clients);
+    host.send({ type: 'START_GAME' });
+    await host.until(gs => gs.status === 'playing');
+    host.send({ type: 'REPORT_MISTAKE', accused_id: guest.playerId });
+    expect((await host.next('CHAT', m => m.kind === 'system')).text).toMatch(/hasn't made a move yet/);
+    clients.forEach(c => c.close());
+  });
+
   it('a seated socket cannot reconnect into another seat', async () => {
     const [a, b] = await makeGame(2);
     const other = await Client.connect();

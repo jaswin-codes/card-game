@@ -407,6 +407,7 @@ function _handleMessage(ws: WebSocket, data: string, clientSession: { session: S
       room.gameState.turn_timer_start = timestamp;
       for (const p of room.players) {
         room.gameState.players[p.playerId].name = p.name;
+        p.lastAction = null; // "Call Mistake" must not judge a move from the last game
       }
 
       ws.send(JSON.stringify({ type: 'GAME_STARTED', roomId: room.id }));
