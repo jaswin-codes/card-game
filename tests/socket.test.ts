@@ -378,6 +378,12 @@ describe('Socket server', () => {
     host.close();
   });
 
+  it('only GET and HEAD are served over HTTP', async () => {
+    const res = await fetch(`http://127.0.0.1:${PORT}/`, { method: 'POST' });
+    expect(res.status).toBe(405);
+    expect(res.headers.get('allow')).toBe('GET, HEAD');
+  });
+
   it('a malformed URL gets a 400, not a server error', async () => {
     const res = await fetch(`http://127.0.0.1:${PORT}/%`);
     expect(res.status).toBe(400);

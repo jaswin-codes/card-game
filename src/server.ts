@@ -121,6 +121,10 @@ const MIME_TYPES: Record<string, string> = {
 
 // Serve the built client (client/dist) so `npm start` gives a playable game.
 const server = createServer((req, res) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { Allow: 'GET, HEAD' }).end('Method not allowed');
+    return;
+  }
   try {
     let urlPath: string;
     try {
