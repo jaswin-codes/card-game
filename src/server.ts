@@ -87,7 +87,7 @@ const NAME_MAX_LENGTH = 20;
 const MAX_MESSAGE_BYTES = 16 * 1024;
 
 function cleanName(name: unknown, fallback: string): string {
-  const trimmed = typeof name === 'string' ? name.trim().slice(0, NAME_MAX_LENGTH) : '';
+  const trimmed = typeof name === 'string' ? [...name.trim()].slice(0, NAME_MAX_LENGTH).join('') : '';
   return trimmed || fallback;
 }
 

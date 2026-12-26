@@ -371,6 +371,13 @@ describe('Socket server', () => {
     [a, b, other].forEach(c => c.close());
   });
 
+  it('trimming a long name never cuts an emoji in half', async () => {
+    const host = await Client.connect();
+    host.send({ type: 'CREATE_ROOM', playerName: 'N'.repeat(19) + '🔥🔥' });
+    expect((await host.next('ROOM_CREATED')).players[0].name).toBe('N'.repeat(19) + '🔥');
+    host.close();
+  });
+
   it('a malformed URL gets a 400, not a server error', async () => {
     const res = await fetch(`http://127.0.0.1:${PORT}/%`);
     expect(res.status).toBe(400);
