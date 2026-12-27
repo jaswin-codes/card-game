@@ -56,4 +56,13 @@ describe('Reconnect window running out', () => {
     expect(host.state.winner_ids).toEqual(winner_ids);
     host.ws.close();
   });
+
+  it('reveals the cards when only one player is left', async () => {
+    const [host, guest] = await startGame();
+    guest.ws.close();
+    await vi.waitFor(() => expect(host.state.status).toBe('ended'));
+    expect(host.state.winner_ids).toEqual([host.id]);
+    expect(host.state.players[host.id].cards.every((c: any) => c.face_up)).toBe(true);
+    host.ws.close();
+  });
 });

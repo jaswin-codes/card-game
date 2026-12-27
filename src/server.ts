@@ -14,7 +14,7 @@ import {
 import {
   createInitialState,
   transition,
-  calculatePlayerScore
+  endRound
 } from './engine.js';
 import { maskGameState } from './mask.js';
 
@@ -687,18 +687,9 @@ function handleDisconnect(clientSession: { session: Session | null }, ws: WebSoc
         });
 
         if (activePlayers.length <= 1) {
-          nextGameState = { ...nextGameState, status: 'ended' };
-          let minScore = Infinity;
-          let winners: string[] = [];
-          for (const id of nextGameState.player_order) {
-            const p = nextGameState.players[id];
-            if (p && p.connection_status !== 'eliminated' && !p.is_spectator) {
-              const s = calculatePlayerScore(p);
-              if (s < minScore) { minScore = s; winners = [id]; }
-              else if (s === minScore) { winners.push(id); }
-            }
-          }
-          nextGameState = { ...nextGameState, winner_ids: winners };
+          nextGameState = endRound(nextGameState);
+          if (room.turnTimer) clearTimeout(room.turnTimer);
+          if (room.powerTimer) clearTimeout(room.powerTimer);
         }
 
         room.gameState = nextGameState;
