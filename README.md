@@ -20,7 +20,7 @@ The full rules are in [RULES.md](RULES.md).
 
 ## How it was built
 
-Jaswin Chinthala built it. The first prototype (7 October 2026) came from Google's Antigravity editor, which is where the name comes from; it ran but was buggy. From 24 October the game was rebuilt and finished with **Claude Code**: fixing the engine, server and client, deploying it, and an overnight run that worked through 16 planned tasks on a branch (powers, jump-in races, calling, penalties, Call Mistake, chat, themes, stats) while the tests went from 31 to 91, logged in [docs/dev-notes/OVERNIGHT_LOG.md](docs/dev-notes/OVERNIGHT_LOG.md) and reviewed in the morning. 46 of the 53 commits come from that period. Today 126 tests run on every push, including a 1,500-game random-play simulation that checks no card is ever lost, duplicated or shown to the wrong player.
+Jaswin Chinthala built it. The first prototype (7 October 2026) came from Google's Antigravity editor, which is where the name comes from; it ran but was buggy. From 24 October the game was rebuilt and finished with **Claude Code**: fixing the engine, server and client, deploying it, and an overnight run that worked through 16 planned tasks on a branch (powers, jump-in races, calling, penalties, Call Mistake, chat, themes, stats) while the tests went from 31 to 91, logged in [docs/dev-notes/OVERNIGHT_LOG.md](docs/dev-notes/OVERNIGHT_LOG.md) and reviewed in the morning. 46 of the 53 commits come from that period. Today 127 tests run on every push, including a 1,500-game random-play simulation that checks no card is ever lost, duplicated or shown to the wrong player.
 
 ## How to play
 

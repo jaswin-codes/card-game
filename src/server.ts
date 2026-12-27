@@ -637,6 +637,11 @@ function handleDisconnect(clientSession: { session: Session | null }, ws: WebSoc
         // The game state may have changed significantly since this timer was created.
         const gameState = room.gameState;
         if (!gameState) return;
+        // A finished game keeps its final hands and winner
+        if (gameState.status === 'ended') {
+          delete room.reconnectTimers[session.playerId];
+          return;
+        }
 
         const player = gameState.players[session.playerId];
         // Guard: skip if already eliminated (e.g., lost via 9th-card rule while disconnected)
